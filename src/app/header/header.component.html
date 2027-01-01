@@ -6,25 +6,23 @@
       <div class="navbar me-auto">
         <a class="nav-item nav-link ml-3 mr-3" (click)="navigateToAboutPage()"
         style="cursor:pointer;">{{'about' | translate}}</a>
-        <div class="nav-item dropdown col">
-          <a class="nav-item nav-link nav-link ml-3 mr-3 dropdown-toggle" type="button" id="share"
-            data-bs-toggle="dropdown"
-            aria-expanded="false">
-            Share <i class="bi bi-arrow-up-right"></i>
-          </a>
-          <div class="dropdown-menu" aria-labelledby="share">
-            <a class="dropdown-item" target="_blank"
-              href="https://www.facebook.com/sharer/sharer.php?u=https://facilitychecker.wikirate.org/"><i
-            class="bi bi-facebook ms-2 me-2"></i>facebook</a>
-            <a class="dropdown-item" target="_blank"
-               href="https://twitter.com/intent/tweet?url=https://facilitychecker.wikirate.org/&text="><i
-              class="bi bi-twitter ms-2 me-2"></i>twitter</a>
-            <a class="dropdown-item" target="_blank"
-              href="https://www.linkedin.com/shareArticle?mini=true&url=https://facilitychecker.wikirate.org/"><i
-            class="bi bi-linkedin ms-2 me-2"></i>linkedin</a>
-            <a class="dropdown-item" target="_blank"
-              href="mailto:info@example.com?&subject=&cc=&bcc=&body=https://facilitychecker.wikirate.org/%0A"><i
-            class="bi bi-envelope-fill ms-2 me-2"></i>mail</a>
+        <div ngbDropdown class="nav-item col">
+          <button ngbDropdownToggle type="button" class="nav-link" id="share">
+            Share <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </button>
+          <div ngbDropdownMenu aria-labelledby="share">
+            <a ngbDropdownItem target="_blank" rel="noopener"
+              href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ffacilitychecker.wikirate.org%2F"><i
+              class="bi bi-facebook me-2" aria-hidden="true"></i>Facebook</a>
+            <a ngbDropdownItem target="_blank" rel="noopener"
+              href="https://twitter.com/intent/tweet?url=https%3A%2F%2Ffacilitychecker.wikirate.org%2F"><i
+              class="bi bi-twitter-x me-2" aria-hidden="true"></i>X</a>
+            <a ngbDropdownItem target="_blank" rel="noopener"
+              href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Ffacilitychecker.wikirate.org%2F"><i
+              class="bi bi-linkedin me-2" aria-hidden="true"></i>LinkedIn</a>
+            <a ngbDropdownItem
+              href="mailto:?subject=Fashion%20Facility%20Checker&body=https%3A%2F%2Ffacilitychecker.wikirate.org%2F"><i
+              class="bi bi-envelope-fill me-2" aria-hidden="true"></i>Email</a>
           </div>
         </div>
       </div>

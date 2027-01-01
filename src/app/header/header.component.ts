@@ -1,5 +1,4 @@
 import {Component, OnInit, ChangeDetectionStrategy} from "@angular/core";
-import {faShare} from "@fortawesome/free-solid-svg-icons";
 import {TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, ParamMap, Params, Router} from "@angular/router";
 
@@ -13,7 +12,6 @@ import {ActivatedRoute, ParamMap, Params, Router} from "@angular/router";
 export class HeaderComponent implements OnInit {
   lang: string = 'en';
 
-  shareIcon = faShare;
   languageNames: any =
     {
       'en': "English",
