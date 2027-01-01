@@ -5,6 +5,7 @@ services:
     command: yarn start --host 0.0.0.0
     user: ${uid:-1000}:${gid:-1000}
     environment:
+      - HOME=/tmp
       - PUBLIC_SUPABASE_URL=${PUBLIC_SUPABASE_URL:-}
       - PUBLIC_SUPABASE_KEY=${PUBLIC_SUPABASE_KEY:-}
     ports:
