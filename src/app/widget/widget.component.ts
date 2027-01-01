@@ -123,6 +123,16 @@ export class WidgetComponent implements OnInit {
     this.onSearch();
   }
 
+  clearTerm() {
+    this.searchTerm = '';
+    this.onSearch();
+  }
+
+  clearCountry() {
+    this.selectedCountry = '';
+    this.onSearch();
+  }
+
   onSearch() {
     this.page = 1;
     this.submittedTerm = this.searchTerm.trim();

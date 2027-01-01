@@ -29,16 +29,27 @@
   <div class="blue-grey-bg skew-left">
     <div class="container skew-right results">
       <div class="results-heading">
-        <h2>{{'results'|translate}}</h2>
+        <h2 #resultsTitle tabindex="-1">{{'results'|translate}}</h2>
         @if (submittedTerm!=='' || selectedCountry!=='') {
           <div class="active-search">
             {{'search_results_for'|translate}}:
             @if (submittedTerm!=='') {
-              <span class="chip">{{submittedTerm}}</span>
+              <span class="chip">{{submittedTerm}}
+                <button type="button" class="chip-remove" (click)="clearTerm(); resultsTitle.focus()"
+                        [attr.aria-label]="('remove_filter'|translate)+': '+submittedTerm">
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+              </span>
             }
             @if (selectedCountry!=='') {
-              <span class="chip">{{selectedCountryName}}</span>
+              <span class="chip">{{selectedCountryName}}
+                <button type="button" class="chip-remove" (click)="clearCountry(); resultsTitle.focus()"
+                        [attr.aria-label]="('remove_filter'|translate)+': '+selectedCountryName">
+                  <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+              </span>
             }
+            <button type="button" class="clear-filters" (click)="clear(); resultsTitle.focus()">{{'clear_button'|translate}}</button>
           </div>
         }
       </div>

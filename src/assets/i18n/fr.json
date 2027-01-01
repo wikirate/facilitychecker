@@ -4,6 +4,7 @@
   "search_prompt": "Rechercher une usine",
   "country_prompt": "Sélectionner un pays",
   "clear_button": "Effacer la recherche",
+  "remove_filter": "Supprimer le filtre",
   "search_button": "Rechercher",
   "search_results_for": "Rechercher les résultats pour",
   "about": "À propos",

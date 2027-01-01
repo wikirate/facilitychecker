@@ -4,6 +4,7 @@
   "search_prompt": "Busca por nombre de la instalación",
   "country_prompt": "Selecciona el país",
   "clear_button": "Borrar todo",
+  "remove_filter": "Quitar filtro",
   "search_button": "Buscar",
   "search_results_for": "Resultados de la búsqueda",
   "about": "Acerca de",

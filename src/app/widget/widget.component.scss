@@ -148,8 +148,44 @@ $link: #2a6694;
   background: $ink;
   color: white;
   border-radius: 1rem;
-  padding: .1rem .75rem;
-  margin-left: .25rem;
+  padding: .1rem .4rem .1rem .75rem;
+  margin: 0 0 .25rem .25rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.chip-remove {
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  font-size: .7rem;
+  line-height: 1;
+
+  &:hover {
+    background: rgba(white, .25);
+  }
+
+  &:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -2px;
+  }
+}
+
+.clear-filters {
+  border: 0;
+  background: transparent;
+  color: $ink;
+  padding: .1rem .25rem;
+  margin-left: .5rem;
+  text-decoration: underline;
+
+  &:hover {
+    text-decoration: none;
+  }
 }
 
 .panel {

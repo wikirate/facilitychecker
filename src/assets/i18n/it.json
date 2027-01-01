@@ -4,6 +4,7 @@
   "search_prompt": "Ricerca per fabbrica",
   "country_prompt": "Seleziona il Paese",
   "clear_button": "Rimuovi i filtri",
+  "remove_filter": "Rimuovi filtro",
   "search_button": "Cerca",
   "search_results_for": "Cerca risultati per",
   "about": "Informazioni",

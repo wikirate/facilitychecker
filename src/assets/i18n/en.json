@@ -4,6 +4,7 @@
   "search_prompt": "search for facility",
   "country_prompt": "Select country",
   "clear_button": "Clear All",
+  "remove_filter": "Remove filter",
   "search_button": "Search",
   "search_results_for": "Search results for",
   "about": "About",
