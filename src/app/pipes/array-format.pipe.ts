@@ -1,11 +1,12 @@
 import {Pipe, PipeTransform} from '@angular/core';
 
 @Pipe({
-  name: 'arrayFormat'
+    name: 'arrayFormat',
+    standalone: false
 })
 export class ArrayFormatPipe implements PipeTransform {
 
-  transform(input: [], args?: any): any {
+  transform(input: (string | number)[], args?: any): any {
     if (input.length === 0) {
       return '-'
     }

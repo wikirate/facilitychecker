@@ -1,4 +1,5 @@
-export class Country {
-  constructor(public card_id: number, public code: string, public name: string) {
-  }
+export interface Country {
+  country_code: string;
+  country_name: string;
+  facilities: number;
 }

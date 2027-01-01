@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MarkdownModule } from 'ngx-markdown';
 
 @Component({
-  selector: 'app-impressum',
-  standalone: true,
-  imports: [MarkdownModule],
-  templateUrl: './impressum.component.html',
-  styleUrl: './impressum.component.scss'
+    selector: 'app-impressum',
+    imports: [MarkdownModule],
+    templateUrl: './impressum.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './impressum.component.scss'
 })
 export class ImpressumComponent {
   currentLang: 'en' | 'de' = 'en'

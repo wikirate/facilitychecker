@@ -1,4 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideMarkdown } from 'ngx-markdown';
 
 import { ImpressumComponent } from './impressum.component';
 
@@ -8,7 +11,8 @@ describe('ImpressumComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ImpressumComponent]
+      imports: [ImpressumComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideMarkdown()]
     })
     .compileComponents();
 

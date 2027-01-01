@@ -1,17 +1,17 @@
-import {Component, OnInit} from "@angular/core";
-import {faShare} from "@fortawesome/free-solid-svg-icons";
+import {Component, OnInit, ChangeDetectionStrategy} from "@angular/core";
 import {TranslateService} from "@ngx-translate/core";
 import {ActivatedRoute, ParamMap, Params, Router} from "@angular/router";
 
 @Component({
-  selector: 'header-component',
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss']
+    selector: 'header-component',
+    templateUrl: './header.component.html',
+    styleUrls: ['./header.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class HeaderComponent implements OnInit {
   lang: string = 'en';
 
-  shareIcon = faShare;
   languageNames: any =
     {
       'en': "English",
@@ -31,7 +31,7 @@ export class HeaderComponent implements OnInit {
     private router: Router
   ) {
     translate.addLangs(['en', 'es', 'de', 'nl', 'fr', 'hu', 'it', 'pl', 'el']);
-    translate.setDefaultLang('en');
+    translate.setFallbackLang('en');
   }
 
   ngOnInit(): void {

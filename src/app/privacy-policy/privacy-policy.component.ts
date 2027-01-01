@@ -1,12 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { MarkdownModule } from 'ngx-markdown';
 
 @Component({
-  selector: 'app-privacy-policy',
-  standalone: true,
-  imports: [MarkdownModule],
-  templateUrl: './privacy-policy.component.html',
-  styleUrl: './privacy-policy.component.scss'
+    selector: 'app-privacy-policy',
+    imports: [MarkdownModule],
+    templateUrl: './privacy-policy.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './privacy-policy.component.scss'
 })
 export class PrivacyPolicyComponent {
 

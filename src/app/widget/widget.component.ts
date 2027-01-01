@@ -1,4 +1,5 @@
-import {AfterContentInit, AfterViewInit, Component, ElementRef, OnInit, QueryList, ViewChildren} from '@angular/core';
+import {ChangeDetectorRef, Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {
   faArrowsLeftRightToLine,
   faBalanceScaleRight,
@@ -9,25 +10,39 @@ import {
   faArrowUpRightFromSquare
 } from "@fortawesome/free-solid-svg-icons";
 import {Country} from "../models/country.model";
-import {Facility} from "../models/facility.model";
-import {distinctUntilChanged, filter, map, Observable, of, OperatorFunction} from "rxjs";
+import {Facility, FacilityProfile} from "../models/facility.model";
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  Observable,
+  of,
+  OperatorFunction,
+  Subject,
+  switchMap,
+  takeUntil
+} from "rxjs";
 import {CountryService} from "../services/country.service";
 import {FacilitiesService} from "../services/facilities.service";
 import {ChartsService} from "../services/charts.service";
-import {DataService} from "../services/data.service";
-import {BrandsService} from "../services/brands.service";
 import {ActivatedRoute} from "@angular/router";
 import {TranslateService} from "@ngx-translate/core";
+import {environment} from "../../environments/environment";
+
+interface Query {
+  term: string;
+  country: string;
+  page: number;
+}
 
 @Component({
-  selector: 'widget',
-  templateUrl: './widget.component.html',
-  styleUrls: ['./widget.component.scss']
+    selector: 'widget',
+    templateUrl: './widget.component.html',
+    styleUrls: ['./widget.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class WidgetComponent implements OnInit {
-
-  @ViewChildren('collapsableElement') collapsableElements!: QueryList<ElementRef>;
-  @ViewChildren('collapseButton') accordionButtons!: QueryList<ElementRef>;
 
   wageIcon = faHandHoldingDollar;
   wageGapIcon = faBalanceScaleRight;
@@ -44,163 +59,158 @@ export class WidgetComponent implements OnInit {
   submittedTerm = '';
   selectedCountry = '';
   page = 1;
-  countries: string[] = [];
-  facilities: Facility[] = [];
-  faciltiesSize: number = 0;
-  pages = [1, 2, 3]
-  autocompleteResults: Facility[] = [];
   pageSize = 10;
-  facilityDetails: any = {}
+  countries: Country[] = [];
+  facilities: Facility[] = [];
+  hasNextPage = false;
+  loading = true;
+  loadError = false;
+  profiles: { [companyId: number]: FacilityProfile } = {};
+  profileErrors: { [companyId: number]: boolean } = {};
   view: string = 'default'
+  wikirateUrl = environment.wikirateUrl;
 
-  search: OperatorFunction<string, readonly string[]> = (text$: Observable<string>) =>
+  private requestedProfiles = new Set<number>();
+  private results$ = new Subject<Query>();
+  private listReplaced$ = new Subject<void>();
+  private destroyRef = inject(DestroyRef);
+
+  suggest: OperatorFunction<string, readonly string[]> = (text$: Observable<string>) =>
     text$.pipe(
+      debounceTime(250),
       distinctUntilChanged(),
-      map(term => term.length < 2 ? []
-        : this.facilitiesService.search(term, this.selectedCountry))
+      switchMap(term => term.trim().length < 2 ? of([])
+        : this.facilitiesService.suggest(term, this.selectedCountry).pipe(catchError(() => of([]))))
     )
 
   constructor(private countryService: CountryService,
               private facilitiesService: FacilitiesService,
-              public charts: ChartsService,
-              private dataService: DataService,
-              private brandsService: BrandsService,
+              private charts: ChartsService,
               private route: ActivatedRoute,
+              private changeDetector: ChangeDetectorRef,
               public translate: TranslateService) {
-    this.facilities = this.facilitiesService.getFacilities(this.searchTerm, this.selectedCountry, this.page);
-    this.faciltiesSize = this.facilitiesService.getSize(this.searchTerm, this.selectedCountry);
   }
 
-  clear(selectElement: HTMLSelectElement) {
-    selectElement.selectedIndex = 0;
-    this.collapsableElements.forEach(item => {
-      item.nativeElement.className = 'accordion-collapse collapse'
-    })
-    this.accordionButtons.forEach(button => {
-      button.nativeElement.setAttribute('aria-expanded', false)
-      button.nativeElement.className = 'accordion-toggle collapsed'
-    })
-    this.page = 1;
-    this.selectedCountry = ''
-    this.facilities = this.facilitiesService.getFacilities(this.searchTerm, this.selectedCountry, this.page);
-    this.faciltiesSize = this.facilitiesService.getSize(this.searchTerm, this.selectedCountry);
-    this.facilityDetails = {}
-    this.searchTerm = ''
-    this.submittedTerm = ''
-  }
-
-  onPageSelect() {
-    this.facilities = this.facilitiesService.getFacilities(this.searchTerm, this.selectedCountry, this.page);
-    if (this.facilities.length == 0) {
-      this.facilities = this.facilitiesService.searchByOARID(this.searchTerm, this.selectedCountry, this.page);
-      if (this.facilities.length > 0) this.selectedCountry = '';
-    }
-    this.facilityDetails = {}
-  }
-
-  onSearch() {
-    this.page = 1
-    this.collapsableElements.forEach(item => {
-      item.nativeElement.className = 'accordion-collapse collapse'
-    })
-    this.facilities = this.facilitiesService.getFacilities(this.searchTerm, this.selectedCountry, this.page);
-    if (this.facilities.length == 0) {
-      this.facilities = this.facilitiesService.searchByOARID(this.searchTerm, this.selectedCountry, this.page);
-      this.faciltiesSize = this.facilitiesService.getSearchByOARIDSize(this.searchTerm, this.selectedCountry);
-      if (this.faciltiesSize > 0) this.selectedCountry = '';
-    } else {
-      this.faciltiesSize = this.facilitiesService.getSize(this.searchTerm, this.selectedCountry);
-    }
-    this.facilityDetails = {}
-    this.submittedTerm = this.searchTerm;
-  }
-
-  onMoreDetails(facility_id: number) {
-    if (this.facilityDetails['facility-' + facility_id] === undefined) {
-      this.facilityDetails['facility-' + facility_id]
-      this.facilityDetails['facility-' + facility_id] = {};
-      this.dataService.getAnswersPerCompany(facility_id, this.dataService.facility_checker.metrics.facility_details, 'latest')
-        .subscribe(data => {
-          if (Object.keys(data['answers']).length === 0) {
-          } else {
-            for (let key of Object.keys(data['answers'])) {
-              this.facilityDetails['facility-' + facility_id][data['answers'][key]['metric']] = data['answers'][key]['value']
-            }
-          }
-
-          if (this.facilityDetails['facility-' + facility_id].hasOwnProperty(this.dataService.facility_checker.metrics.facility_details.female_workers)) {
-            var female_workers: number = Math.round(this.facilityDetails['facility-' + facility_id][this.dataService.facility_checker.metrics.facility_details.female_workers])
-            var male_workers = 100 - female_workers
-            this.charts.drawPieChart("Male & Female workers", "div#workers-pie-" + facility_id,
-              [{name: "Female workers", value: female_workers}, {name: "Male workers", value: male_workers}],
-              70, 70, ["#c6dcee", "#72a8d6"], {
-                renderer: "svg", actions: false
-              })
-          }
-
-          if (this.facilityDetails['facility-' + facility_id].hasOwnProperty(this.dataService.facility_checker.metrics.facility_details.gap)) {
-            var actual_wage: number = (Math.round(this.facilityDetails['facility-' + facility_id][this.dataService.facility_checker.metrics.facility_details.gap])) / 100
-            this.charts.drawBarChart("Living Wage Gap", "div#wage-gap-pie-" + facility_id,
-              [{name: "Actual", value: actual_wage}, {name: ["Living", "wage"], value: 1}],
-              90, 65, ["#72a8d6", "#27282a"], {
-                renderer: "svg", actions: false
-              })
-          }
-
-          this.dataService.getRelationshipAnswers(facility_id, this.dataService.facility_checker.metrics.supplied_by).subscribe(data => {
-            var supplier_of: any = {}
-            var companies: any = {}
-            for (let item of data['items']) {
-              if (supplier_of.hasOwnProperty(item['subject_company'])) {
-                supplier_of[item['subject_company']]['years'].push(item['year'])
-              } else {
-                supplier_of[item['subject_company']] = {}
-                supplier_of[item['subject_company']] ['id'] = item['subject_company_id']
-                companies[item['subject_company_id']] = item['subject_company']
-                supplier_of[item['subject_company']]['years'] = [item['year']];
-              }
-            }
-
-            this.dataService.getAnswersPerMetric(7616258, Object.keys(companies), 'latest').subscribe(data => {
-              if (Object.keys(data['answers']).length === 0) {
-              } else {
-                var public_commitment: any = {}
-                for (let key of Object.keys(data['answers'])) {
-                  public_commitment[companies[data['answers'][key]['company']]] = data['answers'][key]['value']
-                }
-                var brandInfo: any = []
-                for (let brandName in supplier_of) {
-                  var years: number[] = supplier_of[brandName]['years']
-                  years.sort((n1, n2) =>
-                    n2 - n1
-                  )
-                  brandInfo.push({
-                    name: brandName,
-                    years: years,
-                    commitment: public_commitment[brandName],
-                    brands: this.brandsService.getBrands(brandName)
-                  })
-                }
-                this.facilityDetails['facility-' + facility_id][this.dataService.facility_checker.metrics.supplier_of] = brandInfo
-              }
-            })
-          })
-        });
-    }
+  get selectedCountryName(): string {
+    return this.countries.find(c => c.country_code === this.selectedCountry)?.country_name ?? this.selectedCountry;
   }
 
   ngOnInit(): void {
     this.route.queryParams
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(params => {
-          // @ts-ignore
-          this.view = params.view;
+          this.view = params['view'];
         }
       );
-    this.countryService.getCountries().subscribe((data) => {
-      // @ts-ignore
-      this.countries = [...new Set(data.map((item: { [x: string]: any; }) => {
-        return item['value'];
-      }))].filter(v => v != null);
-    });
+
+    this.countryService.getCountries()
+      .pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef))
+      .subscribe(countries => this.countries = countries);
+
+    this.results$.pipe(
+      switchMap(({term, country, page}) => this.facilitiesService.getFacilities(term, country, page).pipe(
+        catchError(() => of(null))
+      )),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(facilities => this.showFacilities(facilities));
+
+    this.onSearch();
+  }
+
+  clear() {
+    this.selectedCountry = '';
+    this.searchTerm = '';
+    this.onSearch();
+  }
+
+  clearTerm() {
+    this.searchTerm = '';
+    this.onSearch();
+  }
+
+  clearCountry() {
+    this.selectedCountry = '';
+    this.onSearch();
+  }
+
+  onSearch() {
+    this.page = 1;
+    this.submittedTerm = this.searchTerm.trim();
+    this.loadPage();
+  }
+
+  goToPage(page: number) {
+    this.page = page;
+    this.loadPage();
+  }
+
+  loadPage() {
+    this.loading = true;
+    this.results$.next({term: this.submittedTerm, country: this.selectedCountry, page: this.page});
+  }
+
+  onMoreDetails(companyId: number) {
+    if (this.requestedProfiles.has(companyId)) {
+      return;
+    }
+    this.requestedProfiles.add(companyId);
+    this.profileErrors[companyId] = false;
+
+    this.facilitiesService.getProfile(companyId)
+      .pipe(takeUntil(this.listReplaced$), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: profile => {
+          this.profiles[companyId] = profile;
+          this.changeDetector.detectChanges();
+          this.drawCharts(profile);
+        },
+        error: () => {
+          this.profileErrors[companyId] = true;
+          this.requestedProfiles.delete(companyId);
+        }
+      });
+  }
+
+  private showFacilities(facilities: Facility[] | null) {
+    if (facilities?.length === 0 && this.page > 1) {
+      this.page--;
+      this.hasNextPage = false;
+      this.loading = false;
+      return;
+    }
+
+    this.listReplaced$.next();
+    this.requestedProfiles.clear();
+    this.profiles = {};
+    this.profileErrors = {};
+    this.loading = false;
+    this.loadError = facilities === null;
+    this.facilities = facilities ?? [];
+    this.hasNextPage = this.facilities.length === this.pageSize;
+
+    if (this.selectedCountry !== '' && this.facilities.some(f => f.country_code !== this.selectedCountry)) {
+      this.selectedCountry = '';
+    }
+  }
+
+  private drawCharts(profile: FacilityProfile) {
+    const {female_workers, living_wage_gap} = profile.metrics;
+
+    if (female_workers) {
+      const female = Math.round(female_workers.value);
+      this.charts.drawPieChart("Male & Female workers", "div#workers-pie-" + profile.company_id,
+        [{name: "Female workers", value: female}, {name: "Male workers", value: 100 - female}],
+        70, 70, ["#c6dcee", "#72a8d6"], {
+          renderer: "svg", actions: false
+        })
+    }
+
+    if (living_wage_gap) {
+      this.charts.drawBarChart("Living Wage Gap", "div#wage-gap-pie-" + profile.company_id,
+        [{name: "Actual", value: Math.round(living_wage_gap.value) / 100}, {name: ["Living", "wage"], value: 1}],
+        90, 65, ["#72a8d6", "#27282a"], {
+          renderer: "svg", actions: false
+        })
+    }
   }
 }

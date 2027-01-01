@@ -3,6 +3,7 @@
 # Compiled output
 /tmp
 /out-tsc
+/dist
 /bazel-out
 
 # Node
@@ -39,3 +40,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Local environment variables
+.env

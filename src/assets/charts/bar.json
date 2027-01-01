@@ -1,5 +1,5 @@
 {
-  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
   "description": "Wage Gap",
   "width": 100,
   "height": 75,
@@ -85,7 +85,11 @@
   "axes": [
     {
       "orient": "bottom",
-      "scale": "xscale"
+      "scale": "xscale",
+      "ticks": false,
+      "labelPadding": 5,
+      "labelFont": "Karmilla, system-ui, sans-serif",
+      "labelFontSize": 11
     }
   ],
   "marks": [
