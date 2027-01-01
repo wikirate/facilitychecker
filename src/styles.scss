@@ -26,10 +26,6 @@
 }
 
 
-.widget-container {
-  font-family: Karmilla;
-}
-
 @import "bootstrap";
 /* Importing Bootstrap SCSS file. */
 @import 'bootstrap/scss/bootstrap';
@@ -38,24 +34,35 @@
 $widget_color: #C5CCD2;
 $dark_blue: #27282a;
 $intense_blue: #72a8d6;
+$link: #2a6694;
+// Karmilla and Nordic have no Greek letters: fall back to a sans-serif
+$text_font: Karmilla, system-ui, sans-serif;
+$title_font: "ptf_nordic", system-ui, sans-serif;
 
-body {
-  background-color: $widget_color !important;
-  font-family: Karmilla !important;
+:root {
+  --bs-link-color: #{$link};
+  --bs-link-color-rgb: #{color.channel($link, "red")}, #{color.channel($link, "green")}, #{color.channel($link, "blue")};
+  --bs-link-hover-color-rgb: 27, 69, 101;
 }
 
-.bg-navy {
+body {
+  --bs-font-sans-serif: #{$text_font};
   background-color: $widget_color !important;
+  font-family: $text_font !important;
+}
+
+.bg-ink {
+  background-color: $dark_blue !important;
 }
 
 .brand{
-  font-family: "ptf_nordic" !important;
+  font-family: $title_font !important;
   font-size: calc(1rem + .3vw) !important;
   color: white !important;
 }
 
 .title{
-  font-family: "ptf_nordic" !important;
+  font-family: $title_font !important;
   font-size: calc(1.5rem + .3vw) !important;
 }
 
@@ -82,7 +89,6 @@ body {
 }
 
 .note {
-  font-family: IBMPlexSans;
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
@@ -99,6 +105,16 @@ body {
 
 .prompt {
   font-size: 1rem !important;
+}
+
+.about-content {
+  max-width: 52rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline-color: $intense_blue;
 }
 
 .dimmed {

@@ -57,13 +57,11 @@ export class WidgetComponent implements OnInit {
   title = 'FASHION FACILITY CHECKER';
   searchTerm = '';
   submittedTerm = '';
-  // Country code, or '' for all countries
   selectedCountry = '';
   page = 1;
   pageSize = 10;
   countries: Country[] = [];
   facilities: Facility[] = [];
-  // The total is unknown: a full page means there may be another one
   hasNextPage = false;
   loading = true;
   loadError = false;
@@ -74,7 +72,6 @@ export class WidgetComponent implements OnInit {
 
   private requestedProfiles = new Set<number>();
   private results$ = new Subject<Query>();
-  // Emits when the listed facilities are replaced
   private listReplaced$ = new Subject<void>();
   private destroyRef = inject(DestroyRef);
 
@@ -110,7 +107,6 @@ export class WidgetComponent implements OnInit {
       .pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef))
       .subscribe(countries => this.countries = countries);
 
-    // switchMap drops the response of an outdated search
     this.results$.pipe(
       switchMap(({term, country, page}) => this.facilitiesService.getFacilities(term, country, page).pipe(
         catchError(() => of(null))
@@ -155,20 +151,17 @@ export class WidgetComponent implements OnInit {
       .subscribe({
         next: profile => {
           this.profiles[companyId] = profile;
-          // The chart containers must be in the page before drawing
           this.changeDetector.detectChanges();
           this.drawCharts(profile);
         },
         error: () => {
           this.profileErrors[companyId] = true;
-          // Allow another attempt the next time the row is clicked
           this.requestedProfiles.delete(companyId);
         }
       });
   }
 
   private showFacilities(facilities: Facility[] | null) {
-    // The previous page was full but also the last one: stay on it
     if (facilities?.length === 0 && this.page > 1) {
       this.page--;
       this.hasNextPage = false;
@@ -185,7 +178,6 @@ export class WidgetComponent implements OnInit {
     this.facilities = facilities ?? [];
     this.hasNextPage = this.facilities.length === this.pageSize;
 
-    // A search by OS ID ignores the selected country
     if (this.selectedCountry !== '' && this.facilities.some(f => f.country_code !== this.selectedCountry)) {
       this.selectedCountry = '';
     }

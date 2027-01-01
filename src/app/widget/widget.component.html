@@ -1,322 +1,255 @@
 <div class="widget-container mb-5">
-  <div class="search-bar pt-5 pb-4" style="background-color: white">
+  <section class="hero">
     <div class="container">
-      <div id="search-fields" class="col-md-12">
-        <div class="row">
-          <div class="col-md-9">
-            <div class="title mb-3">{{'widget_title'|translate}}</div>
-            <div class="prompt mb-4">{{"widget_subtitle"|translate}}</div>
-          </div>
+      <h1 class="title hero-title">{{'widget_title'|translate}}</h1>
+      <p class="hero-subtitle">{{"widget_subtitle"|translate}}</p>
+      <div id="search-fields" class="search-bar">
+        <div class="input-group search-term">
+          <span class="input-group-text"><i class="fa fa-industry" aria-hidden="true"></i></span>
+          <input type="text" class="form-control" placeholder="{{'search_prompt'|translate}}"
+                 [attr.aria-label]="'search_prompt'|translate" [(ngModel)]="searchTerm" [ngbTypeahead]="suggest"
+                 [focusFirst]="false" (keyup.enter)="onSearch()">
         </div>
-        <div class="row mt-3 text-md-start text-center">
-          <div class="col-md-5">
-            <div class="input-group mb-3">
-              <span class="input-group-text" id="facility-name"><i class="fa fa-industry" aria-hidden="true"></i></span>
-              <input type="text" class="form-control" placeholder="{{'search_prompt'|translate}}"
-                aria-describedby="facility-name" [(ngModel)]="searchTerm" [ngbTypeahead]="suggest"
-                [focusFirst]="false" (keyup.enter)="onSearch()">
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="input-group mb-3">
-              <span class="input-group-text" id="country"><i class="fa fa-globe" aria-hidden="true"></i></span>
-              <select class="form-select" aria-label="Default select example" autocomplete="on"
-                [(ngModel)]="selectedCountry" (change)="onSearch()">
-                <option [ngValue]="''" selected disabled>{{'country_prompt'|translate}}</option>
-                @for (country of countries; track country) {
-                  <option
-                  [ngValue]="country.country_code">{{country.country_name}}</option>
-                }
-              </select>
-              <button class="btn btn-outline-secondary"
-              (click)="clear()">{{'clear_button'|translate}}</button>
-            </div>
-          </div>
-
-          <div class="col-md-1 mt-3 mt-md-0 mb-2 mb-md-0 text-center">
-            <button class="btn btn-dark ps-md-3 pe-md-3 ps-2 pe-2" (click)="onSearch()">Search</button>
-          </div>
+        <div class="input-group search-country">
+          <span class="input-group-text"><i class="fa fa-globe" aria-hidden="true"></i></span>
+          <select class="form-select" [attr.aria-label]="'country_prompt'|translate" autocomplete="on"
+                  [(ngModel)]="selectedCountry" (change)="onSearch()">
+            <option [ngValue]="''" selected disabled>{{'country_prompt'|translate}}</option>
+            @for (country of countries; track country) {
+              <option [ngValue]="country.country_code">{{country.country_name}}</option>
+            }
+          </select>
         </div>
+        <button type="button" class="btn btn-accent" (click)="onSearch()">{{'search_button'|translate}}</button>
+        <button type="button" class="btn btn-clear" (click)="clear()">{{'clear_button'|translate}}</button>
       </div>
     </div>
-  </div>
-  <div class="top-extender white-bg"></div>
+  </section>
+  <div class="top-extender hero-bg"></div>
   <div class="blue-grey-bg skew-left">
-    <div class="container skew-right" style="min-height: 250px;">
-      <div class="row pt-5">
-        <div class="prompt">{{'results'|translate}}</div>
+    <div class="container skew-right results">
+      <div class="results-heading">
+        <h2>{{'results'|translate}}</h2>
         @if (submittedTerm!=='' || selectedCountry!=='') {
-          <div>
-            {{'search_results_for'|translate}}: <i>{{submittedTerm}}</i>@if (selectedCountry!=='' && submittedTerm!=='') {
-            <span
-            > in </span>
-            }<i>{{selectedCountryName}}</i>
+          <div class="active-search">
+            {{'search_results_for'|translate}}:
+            @if (submittedTerm!=='') {
+              <span class="chip">{{submittedTerm}}</span>
+            }
+            @if (selectedCountry!=='') {
+              <span class="chip">{{selectedCountryName}}</span>
+            }
           </div>
         }
       </div>
       @if (loading && facilities.length===0) {
-        <div class="text-center">
-          <div class="spinner-grow text-warning mt-5 mb-5" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
+        <div class="panel" role="status">
+          <span class="visually-hidden">Loading...</span>
+          @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+            <div class="skeleton-row"><span></span><span></span></div>
+          }
         </div>
       }
       @if (loadError && !loading) {
-        <p class="mt-3" role="alert">{{'load_error'|translate}}</p>
+        <p class="panel message" role="alert">{{'load_error'|translate}}</p>
       }
       @if (!loadError && !loading && facilities.length===0) {
-        <p class="mt-3">{{'no_data'|translate}}</p>
+        <p class="panel message">{{'no_data'|translate}}</p>
       }
       @if (facilities.length>0) {
         <div id="results-body">
-          <table class="table mt-3 table-responsive">
-            <thead>
-              <tr>
-                <th scope="col" class="col-7">{{'facility_name'|translate}}</th>
-                <th scope="col" class="col-5">{{'country'|translate}}</th>
-                <!--              <th scope="col" class="col-3">OAR ID</th>-->
-                <!--              <th class="col-1"></th>-->
-              </tr>
-            </thead>
-            <tbody>
-              @for (facility of facilities; track facility) {
-                <ng-container class="p-4">
-                  <tr class="accordion-toggle collapsed" data-bs-toggle="collapse"
-                    [attr.data-bs-target]="'#facility-details-'+facility.company_id" aria-expanded="false"
-                    [attr.aria-controls]="'facility-details-'+facility.company_id" (click)="onMoreDetails(facility.company_id)"
-                    style="background-color: #e8ecf1;">
-                    <td class="col-7">{{facility.name}}
+          <div class="panel" [class.dimmed]="loading">
+            <table class="table results-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-7">{{'facility_name'|translate}}</th>
+                  <th scope="col" class="col-5">{{'country'|translate}}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (facility of facilities; track facility) {
+                  <tr class="accordion-toggle">
+                    <td>
+                      <!-- Stretched over the whole row -->
+                      <button type="button" class="row-toggle stretched-link collapsed" data-bs-toggle="collapse"
+                              [attr.data-bs-target]="'#facility-details-'+facility.company_id" aria-expanded="false"
+                              [attr.aria-controls]="'facility-details-'+facility.company_id"
+                              (click)="onMoreDetails(facility.company_id)">{{facility.name}}</button>
                     </td>
-                    <td class="col-5">{{facility.country_name ?? "Unknown"}}</td>
+                    <td>
+                      <div class="country-cell">{{facility.country_name ?? "Unknown"}}
+                        <i class="bi bi-chevron-down chevron" aria-hidden="true"></i></div>
+                    </td>
                   </tr>
                   <tr id="{{'facility-details-'+facility.company_id}}" class="accordion-collapse collapse">
-                    @if (profiles[facility.company_id]; as profile) {
-                      <td class="accordion-body col-12" colspan="2"
-                        >
-                        <div class="row">
-                          <div class="col-12 mb-2">
-                            <div class="row">
-                              <h4 class="text-center">{{facility.name}}
-                                <a class="wikirate-link" href="{{wikirateUrl}}/company/{{facility.company_id}}" target="_blank">
-                                  <fa-icon class="pe-1" style="font-size: 1.2rem !important;"
-                                  [icon]="externalLinkIcon"></fa-icon>
-                                </a>
-                              </h4>
-                            </div>
+                    <td class="details" colspan="2">
+                      @if (profiles[facility.company_id]; as profile) {
+                        <div class="details-heading">
+                          <div>
+                            <h3>{{facility.name}}</h3>
                             @if (profile.open_supply_id) {
-                              <p class="text-center"><i>OS ID: <a
-                                target="_blank"
-                              href="https://opensupplyhub.org/facilities/{{profile.open_supply_id}}">{{profile.open_supply_id}}</a></i>
-                            </p>
-                          }
-                        </div>
-                      </div>
-                      <div class="row">
-                        <div class="col-md-3 mb-md-0 mb-3">
-                          <div class="row">
-                            <h6>
-                              <span class="th-icon" data-bs-container="body" placement="top"
-                                ngbPopover="{{'avg_wage_info'|translate}}"
-                                popoverTitle="{{'avg_wage'|translate}}">
-                                <fa-icon class="pe-1" [icon]="wageIcon"></fa-icon>
-                                {{'avg_wage'|translate}}
-                              </span>
-                            </h6>
-                          </div>
-                          <div class="row mt-3">
-                            @if (!profile.metrics.average_wage) {
-                              <div id="no_avg_wage_data" class="text-center"
-                                >
-                                <img class="mb-1" src="assets/icons/purple-moon.svg" width="30px">
-                                <p class="mt-2 showcase-main-text">{{'no_data'|translate}}</p>
-                              </div>
-                            } @else {
-                              <div class="text-center">
-                                <h3>{{profile.metrics.average_wage.value | floatFormat}}€</h3>
-                              </div>
+                              <p>OS ID: <a target="_blank"
+                                           href="https://opensupplyhub.org/facilities/{{profile.open_supply_id}}">{{profile.open_supply_id}}</a>
+                              </p>
                             }
                           </div>
+                          <a class="wikirate-link" href="{{wikirateUrl}}/company/{{facility.company_id}}"
+                             target="_blank">Wikirate <fa-icon [icon]="externalLinkIcon"></fa-icon></a>
                         </div>
-                        <div class="col-md-3 mb-md-0 mb-3">
-                          <div class="row">
-                            <h6>
-                              <fa-icon class="pe-1" [icon]="wageGapIcon"></fa-icon>
+
+                        <div class="metrics">
+                          <div class="metric">
+                            <h4>
+                              <fa-icon [icon]="wageIcon"></fa-icon>
+                              {{'avg_wage'|translate}}
+                              <button type="button" class="info" container="body" placement="top"
+                                      [attr.aria-label]="'avg_wage_info'|translate"
+                                      ngbPopover="{{'avg_wage_info'|translate}}"
+                                      popoverTitle="{{'avg_wage'|translate}}"><i class="bi bi-info-circle"
+                                                                                 aria-hidden="true"></i></button>
+                            </h4>
+                            @if (profile.metrics.average_wage; as wage) {
+                              <div class="metric-value">{{wage.value | floatFormat}}€</div>
+                              <div class="metric-year">{{wage.year}}</div>
+                            } @else {
+                              <ng-container [ngTemplateOutlet]="noData"></ng-container>
+                            }
+                          </div>
+                          <div class="metric">
+                            <h4>
+                              <fa-icon [icon]="wageGapIcon"></fa-icon>
                               {{'living_wage_gap'|translate}}
-                            </h6>
-                          </div>
-                          <div class="row mt-3">
-                            @if (!profile.metrics.living_wage_gap;) {
-                              <div id="no_data" class="text-center"
-                                >
-                                <img class="mb-1" src="assets/icons/purple-moon.svg" width="30px">
-                                <p class="mt-2 showcase-main-text">{{'no_data'|translate}}</p>
+                            </h4>
+                            @if (profile.metrics.living_wage_gap; as gap) {
+                              <div class="metric-chart">
+                                <div class="metric-value">{{(100 - gap.value) |floatFormat }}%</div>
+                                <div id="{{'wage-gap-pie-'+facility.company_id}}"></div>
                               </div>
-                            }
-                            <div class="text-center mb-2">
-                              <div id="{{'wage-gap-pie-'+facility.company_id}}">
-                              </div>
-                            </div>
-                          </div>
-                          @if (profile.metrics.living_wage_gap;) {
-                            <div class="row justify-content-center"
-                              >
-                              <div class="col-8">
-                                <div class="row justify-content-center">
-                                  <h6 class="col-6 text-center">
-                                    <fa-icon class="pe-1" [icon]="gapIcon"></fa-icon>
-                                    {{(100 - profile.metrics.living_wage_gap.value) |floatFormat }}%
-                                  </h6>
-                                </div>
-                              </div>
-                            </div>
-                          }
-                        </div>
-                        <div class="col-md-3 mb-md-0 mb-3">
-                          <div class="row">
-                            <h6>
-                              <fa-icon class="pe-1" [icon]="workersIcon"></fa-icon>
-                              {{'workers'|translate}}
-                            </h6>
-                          </div>
-                          <div class="row mt-3">
-                            @if (!profile.metrics.num_workers) {
-                              <div id="no_workers_data" class="text-center"
-                                >
-                                <img class="mb-1" src="assets/icons/purple-moon.svg" width="30px">
-                                <p class="mt-2 showcase-main-text">{{'no_data'|translate}}</p>
-                              </div>
+                              <div class="metric-year">{{gap.year}}</div>
                             } @else {
-                              <div class="text-center">
-                                <h3>{{profile.metrics.num_workers.value | numFormat}}</h3>
-                              </div>
+                              <ng-container [ngTemplateOutlet]="noData"></ng-container>
                             }
                           </div>
-                        </div>
-                        <div class="col-md-3 mb-md-0 mb-3">
-                          <div class="row">
-                            <h6>
-                              <fa-icon class="pe-1" [icon]="genderIcon"></fa-icon>
+                          <div class="metric">
+                            <h4>
+                              <fa-icon [icon]="workersIcon"></fa-icon>
+                              {{'workers'|translate}}
+                            </h4>
+                            @if (profile.metrics.num_workers; as workers) {
+                              <div class="metric-value">{{workers.value | numFormat}}</div>
+                              <div class="metric-year">{{workers.year}}</div>
+                            } @else {
+                              <ng-container [ngTemplateOutlet]="noData"></ng-container>
+                            }
+                          </div>
+                          <div class="metric">
+                            <h4>
+                              <fa-icon [icon]="genderIcon"></fa-icon>
                               {{'gender_of_workers'|translate}}
-                            </h6>
-                          </div>
-                          <div class="row mt-3">
-                            @if (!profile.metrics.female_workers;) {
-                              <div id="no_gender_data" class="text-center"
-                                >
-                                <img class="mb-1" src="assets/icons/purple-moon.svg" width="30px">
-                                <p class="mt-2 showcase-main-text">{{'no_data'|translate}}</p>
+                            </h4>
+                            @if (profile.metrics.female_workers; as female) {
+                              <div class="metric-chart">
+                                <ul class="legend">
+                                  <li class="female" title="{{'female_workers'|translate}}">
+                                    <fa-icon [icon]="femaleIcon"></fa-icon>
+                                    <span class="visually-hidden">{{'female_workers'|translate}}</span>
+                                    {{female.value |floatFormat}}%
+                                  </li>
+                                  <li class="male" title="{{'male_workers'|translate}}">
+                                    <fa-icon [icon]="maleIcon"></fa-icon>
+                                    <span class="visually-hidden">{{'male_workers'|translate}}</span>
+                                    {{(100 - female.value) |floatFormat }}%
+                                  </li>
+                                </ul>
+                                <div id="{{'workers-pie-'+facility.company_id}}"></div>
                               </div>
+                              <div class="metric-year">{{female.year}}</div>
+                            } @else {
+                              <ng-container [ngTemplateOutlet]="noData"></ng-container>
                             }
-                            <div class="text-center mb-2">
-                              <div id="{{'workers-pie-'+facility.company_id}}">
-                              </div>
-                            </div>
                           </div>
-                          @if (profile.metrics.female_workers;) {
-                            <div class="row justify-content-center"
-                              >
-                              <div class="col-8">
-                                <div class="row">
-                                  <h6 class="col-6 text-center">
-                                    <fa-icon class="pe-1" [icon]="maleIcon"></fa-icon>
-                                    {{(100 - profile.metrics.female_workers.value) |floatFormat }}%
-                                  </h6>
-                                  <h6 class="col-6 text-center">
-                                    <fa-icon class="pe-1" [icon]="femaleIcon"></fa-icon>
-                                    {{profile.metrics.female_workers.value |floatFormat}}%
-                                  </h6>
-                                </div>
-                              </div>
-                            </div>
-                          }
                         </div>
-                      </div>
-                      <div class="row">
-                        <div class="col-12">
-                          <table class="table table-responsive">
+
+                        @if (profile.supplier_of.length > 0) {
+                          <table class="table brands-table">
                             <thead>
                               <tr>
-                                <th>{{'supplier_of'|translate}}</th>
-                                <th>{{'year'|translate}}</th>
-                                <th><span class="th-icon" data-bs-container="body" placement="top"
-                                  ngbPopover="{{'public_commitment_question'|translate}}"
-                                  popoverTitle="{{'public_commitment_title'|translate}}"><i
-                                class="fa fa-bullhorn fa-lg"></i></span></th>
+                                <th scope="col">{{'supplier_of'|translate}}</th>
+                                <th scope="col">{{'year'|translate}}</th>
+                                <th scope="col"><i class="fa fa-bullhorn" aria-hidden="true"></i>
+                                  <span class="commitment-title">{{'public_commitment_title'|translate}}</span></th>
                               </tr>
                             </thead>
                             <tbody>
                               @for (brand of profile.supplier_of; track brand) {
                                 <tr>
-                                  <td class="col-8">{{brand.name}}<br><small
-                                    class="mt-2"><i><b>{{'brands'|translate}}</b>: {{brand.sub_brands | arrayFormat}}</i></small>
+                                  <td><b>{{brand.name}}</b>
+                                    @if (brand.sub_brands.length > 0) {
+                                      <div class="sub-brands">{{'brands'|translate}}: {{brand.sub_brands | arrayFormat}}</div>
+                                    }
                                   </td>
-                                  <td class="col-3">{{brand.years | arrayFormat}}</td>
-                                  <td class="col-1">{{(brand.public_commitment ?? '')|translate}}</td>
+                                  <td>{{brand.years | arrayFormat}}</td>
+                                  <td>
+                                    @if (brand.public_commitment; as commitment) {
+                                      <span class="commitment" [class.yes]="commitment === 'Yes'"
+                                            [class.partial]="commitment === 'Partial'"
+                                            [class.no]="commitment === 'No'">{{commitment|translate}}</span>
+                                    } @else {
+                                      –
+                                    }
+                                  </td>
                                 </tr>
                               }
                             </tbody>
                           </table>
+                          <p class="footnote"><i class="fa fa-bullhorn" aria-hidden="true"></i>
+                            {{'public_commitment_question'|translate}}</p>
+                        }
+                      } @else if (profileErrors[facility.company_id]) {
+                        <p class="message" role="alert">{{'load_error'|translate}}</p>
+                      } @else {
+                        <div class="message">
+                          <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                          </div>
                         </div>
-                      </div>
-                      <div class="row">
-                        <div class="col-12">
-                          <span><i class="fa fa-bullhorn"></i></span><small>
-                          {{'public_commitment_question'|translate}}
-                        </small>
-                      </div>
-                    </div>
-                  </td>
+                      }
+                    </td>
+                  </tr>
                 }
-                @if (!profiles[facility.company_id]) {
-                  <td class="accordion-body col-12 text-center" colspan="2"
-                    >
-                    @if (profileErrors[facility.company_id]) {
-                      <p class="mt-3" role="alert">{{'load_error'|translate}}</p>
-                    }
-                    @if (!profileErrors[facility.company_id]) {
-                      <div class="spinner-grow text-warning mt-5 mb-5" role="status"
-                        >
-                        <span class="visually-hidden">Loading...</span>
-                      </div>
-                    }
-                  </td>
-                }
-              </tr>
-            </ng-container>
+              </tbody>
+            </table>
+          </div>
+          @if (page > 1 || hasNextPage) {
+            <nav aria-label="Pagination">
+              <ul class="pagination">
+                <li class="page-item" [class.disabled]="loading || page === 1">
+                  <button type="button" class="page-link" aria-label="Previous" [disabled]="loading || page === 1"
+                          (click)="goToPage(page - 1)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+                </li>
+                <li class="page-item active" aria-current="page"><span class="page-link">{{page}}</span></li>
+                <li class="page-item" [class.disabled]="loading || !hasNextPage">
+                  <button type="button" class="page-link" aria-label="Next" [disabled]="loading || !hasNextPage"
+                          (click)="goToPage(page + 1)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+                </li>
+              </ul>
+            </nav>
           }
-        </tbody>
-      </table>
-      <div class="row">
-        @if (page > 1 || hasNextPage) {
-          <nav class="d-flex justify-content-center" aria-label="Pagination">
-            <ul class="pagination">
-              <li class="page-item" [class.disabled]="loading || page === 1">
-                <button type="button" class="page-link" aria-label="Previous" [disabled]="loading || page === 1"
-                (click)="goToPage(page - 1)">&lsaquo;</button>
-              </li>
-              <li class="page-item active" aria-current="page"><span class="page-link">{{page}}</span></li>
-              <li class="page-item" [class.disabled]="loading || !hasNextPage">
-                <button type="button" class="page-link" aria-label="Next" [disabled]="loading || !hasNextPage"
-                (click)="goToPage(page + 1)">&rsaquo;</button>
-              </li>
-            </ul>
-          </nav>
-        }
-      </div>
+        </div>
+      }
+      @if (view === 'widget') {
+        <div class="creators">
+          <small>a project from <a href="https://cleanclothes.org/">Clean Clothes Campaign</a></small>
+          <small>powered by <a href="https://wikirate.org">wikirate.org</a></small>
+        </div>
+      }
     </div>
-  }
-  @if (view === 'widget') {
-    <div class="creators">
-      <hr class="nomargin-bottom">
-      <div class="row">
-        <p class="col-6 text-start"><small>a project from <a href="https://cleanclothes.org/">Clean Clothes
-        Campaign</a></small></p>
-        <p class="col-6 text-end"><small>powered by <a href="https://wikirate.org">wikirate.org</a></small></p>
-      </div>
-    </div>
-  }
-</div>
-</div>
-<!--  <div class="blue-grey-bg bottom-extender"></div>-->
+  </div>
 </div>
 
+<ng-template #noData>
+  <div class="no-data">
+    <img src="assets/icons/purple-moon.svg" width="24" alt="">
+    <span>{{'no_data'|translate}}</span>
+  </div>
+</ng-template>

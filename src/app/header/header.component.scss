@@ -1,5 +1,9 @@
-a {
-  color: black
+.nav-link {
+  color: #d5dbe1;
+}
+
+.nav-link:hover {
+  color: white;
 }
 
 hr {
@@ -8,7 +12,6 @@ hr {
 
 .nav {
   margin-top: 0.5em;
-  background: white;
 }
 
 .title {
