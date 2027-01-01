@@ -1,76 +1,29 @@
-// @ts-ignore
-import facilities from '../../assets/ApparelSups.json';
 import {Injectable} from "@angular/core";
-import {Facility} from "../models/facility.model";
-import {count} from "rxjs";
+import {map, Observable} from "rxjs";
+import {ApiService} from "./api.service";
+import {Facility, FacilityProfile} from "../models/facility.model";
 
 @Injectable()
 export class FacilitiesService {
-  private facilities: Facility[] = facilities;
 
-  getFacilities(term: string, country: string, page: number) {
-    if (term.trim() === '' && country === '') {
-      return this.facilities.sort((c1, c2) => c1.answers < c2.answers ? 1 : -1).slice((page - 1) * 10, page * 10);
-    } else if (term.trim() !== '') {
-      var regexp = new RegExp("\\b" + term.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&'), "i")
-      return this.facilities.filter(f => {
-        if (country === '')
-          return regexp.test(f.name);
-        else
-          return regexp.test(f.name) && (f.headquarters === null || f.headquarters.toLowerCase().includes(country.toLowerCase()));
-      }).slice((page - 1) * 10, page * 10)
-    } else {
-      return this.facilities.filter(f => {
-        if (f.headquarters === null) {
-          return false;
-        }
-        return f.headquarters.toLocaleLowerCase().includes(country.toLowerCase())
-      }).slice((page - 1) * 10, page * 10);
-    }
+  constructor(private api: ApiService) {
   }
 
-  searchByOARID(term: string, country: string, page: number) {
-    return this.facilities.filter(f => {
-      return f.oar_id != null && f.oar_id.toLowerCase().startsWith(term.toLowerCase());
-    }).slice((page - 1) * 10, page * 10)
+  getFacilities(term: string, countryCode: string, page: number): Observable<Facility[]> {
+    return this.api.rpc<Facility[]>('ffc_search_facilities', {
+      p_q: term,
+      p_country_code: countryCode,
+      p_page: page
+    });
   }
 
-  getSearchByOARIDSize(term: string, country: string) {
-    return this.facilities.filter(f => {
-      return f.oar_id != null && f.oar_id.toLowerCase().startsWith(term.toLowerCase());
-    }).length
+  suggest(term: string, countryCode: string): Observable<string[]> {
+    return this.getFacilities(term, countryCode, 1).pipe(
+      map(facilities => [...new Set(facilities.map(f => f.name))])
+    );
   }
 
-  getSize(term: string, country: string) {
-    if (term.trim() === '' && country === '') {
-      return this.facilities.length;
-    } else if (term.trim() !== '') {
-      var regexp = new RegExp("\\b" + term.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&'), "i")
-      return this.facilities.filter(f => {
-        if (country === '')
-          return regexp.test(f.name);
-        else
-          return regexp.test(f.name) && (f.headquarters === null || f.headquarters.toLowerCase().includes(country.toLowerCase()));
-      }).length
-    } else {
-      return this.facilities.filter(f => {
-        if (f.headquarters === null) {
-          return false;
-        }
-        return f.headquarters.toLocaleLowerCase().includes(country.toLowerCase())
-      }).length;
-    }
+  getProfile(companyId: number): Observable<FacilityProfile> {
+    return this.api.rpc<FacilityProfile>('ffc_facility_profile', {p_company_id: companyId});
   }
-
-  search(term: string, country: string) {
-    var regexp = new RegExp("^\\b" + term.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&'), "i")
-    return this.facilities.filter(f => {
-      if (country === '') {
-        return regexp.test(f.name);
-      } else {
-        return regexp.test(f.name) && (f.headquarters !== null && f.headquarters.includes(country));
-      }
-    }).map(f => f.name).slice(0, 10);
-  }
-
 }

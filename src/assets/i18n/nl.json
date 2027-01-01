@@ -14,6 +14,7 @@
   "avg_wage": "Gemiddeld loon",
   "workers": "Werknemers",
   "no_data": "Geen data beschikbaar",
+  "load_error": "Er is iets misgegaan. Probeer het opnieuw.",
   "living_wage_gap": "Leefbaar loonkloof",
   "gender_of_workers": "Geslacht van werknemers",
   "supplier_of": "Leverancier van",

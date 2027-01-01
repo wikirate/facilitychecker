@@ -14,6 +14,7 @@
   "avg_wage": "Átlagbér",
   "workers": "Munkavállalók",
   "no_data": "Nincs adat",
+  "load_error": "Hiba történt. Kérjük, próbáld újra.",
   "living_wage_gap": "Kereset a tisztességes megélhetést biztosító bérekhez képest",
   "gender_of_workers": "Munkavállalók neme",
   "supplier_of": "Ennek a márkának szállít",

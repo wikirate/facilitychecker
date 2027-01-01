@@ -13,21 +13,21 @@
             <div class="input-group mb-3">
               <span class="input-group-text" id="facility-name"><i class="fa fa-industry" aria-hidden="true"></i></span>
               <input type="text" class="form-control" placeholder="{{'search_prompt'|translate}}"
-                     aria-describedby="facility-name" [(ngModel)]="searchTerm" [ngbTypeahead]="search"
+                     aria-describedby="facility-name" [(ngModel)]="searchTerm" [ngbTypeahead]="suggest"
                      [focusFirst]="false" (keyup.enter)="onSearch()">
             </div>
           </div>
           <div class="col-md-6">
             <div class="input-group mb-3">
               <span class="input-group-text" id="country"><i class="fa fa-globe" aria-hidden="true"></i></span>
-              <select class="form-select" aria-label="Default select example" autocomplete="on" #selectElement
+              <select class="form-select" aria-label="Default select example" autocomplete="on"
                       [(ngModel)]="selectedCountry" (change)="onSearch()">
                 <option [ngValue]="''" selected disabled>{{'country_prompt'|translate}}</option>
-                <option *ngFor="let country of countries" [value]="country"
-                        [ngValue]="country">{{country}}</option>
+                <option *ngFor="let country of countries"
+                        [ngValue]="country.country_code">{{country.country_name}}</option>
               </select>
               <button class="btn btn-outline-secondary"
-                      (click)="clear(selectElement)">{{'clear_button'|translate}}</button>
+                      (click)="clear()">{{'clear_button'|translate}}</button>
             </div>
           </div>
 
@@ -42,13 +42,20 @@
   <div class="blue-grey-bg skew-left">
     <div class="container skew-right" style="min-height: 250px;">
       <div class="row pt-5">
-        <div class="prompt">{{'results'|translate}} ({{faciltiesSize | numFormat}} {{'facilities'|translate}})</div>
-        <div *ngIf="submittedTerm.trim()!=='' || selectedCountry!==''">
+        <div class="prompt">{{'results'|translate}}</div>
+        <div *ngIf="submittedTerm!=='' || selectedCountry!==''">
           {{'search_results_for'|translate}}: <i>{{submittedTerm}}</i><span
-          *ngIf="selectedCountry!=='' && submittedTerm.trim()!==''"> in </span><i>{{selectedCountry}}</i>
+          *ngIf="selectedCountry!=='' && submittedTerm!==''"> in </span><i>{{selectedCountryName}}</i>
         </div>
       </div>
-      <div id="results-body" *ngIf="faciltiesSize>0">
+      <div class="text-center" *ngIf="loading && facilities.length===0">
+        <div class="spinner-grow text-warning mt-5 mb-5" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+      <p class="mt-3" role="alert" *ngIf="loadError && !loading">{{'load_error'|translate}}</p>
+      <p class="mt-3" *ngIf="!loadError && !loading && facilities.length===0">{{'no_data'|translate}}</p>
+      <div id="results-body" *ngIf="facilities.length>0">
         <table class="table mt-3 table-responsive">
           <thead>
           <tr>
@@ -61,32 +68,29 @@
           <tbody>
           <ng-container *ngFor="let facility of facilities" class="p-4">
             <tr class="accordion-toggle collapsed" data-bs-toggle="collapse"
-                [attr.data-bs-target]="'#facility-details-'+facility.id" aria-expanded="false"
-                [attr.aria-controls]="'facility-details-'+facility.id" (click)="onMoreDetails(facility.id)"
-                #collapseButton style="background-color: #e8ecf1;">
+                [attr.data-bs-target]="'#facility-details-'+facility.company_id" aria-expanded="false"
+                [attr.aria-controls]="'facility-details-'+facility.company_id" (click)="onMoreDetails(facility.company_id)"
+                style="background-color: #e8ecf1;">
               <td class="col-7">{{facility.name}}
-                <!--                <span-->
-                <!--                *ngIf="facility.oar_id != 'Unknown'"><br><small><i>OAR ID: <b>{{facility.oar_id}}</b></i></small>-->
-                <!--                </span>-->
               </td>
-              <td class="col-5">{{facility.headquarters === null ? "Unknown" : facility.headquarters}}</td>
+              <td class="col-5">{{facility.country_name ?? "Unknown"}}</td>
             </tr>
-            <tr id="{{'facility-details-'+facility.id}}" class="accordion-collapse collapse" #collapsableElement>
+            <tr id="{{'facility-details-'+facility.company_id}}" class="accordion-collapse collapse">
               <td class="accordion-body col-12" colspan="2"
-                  *ngIf="facilityDetails['facility-'+facility.id]!== undefined">
+                  *ngIf="profiles[facility.company_id] as profile">
                 <div class="row">
                   <div class="col-12 mb-2">
                     <div class="row">
                       <h4 class="text-center">{{facility.name}}
-                        <a class="wikirate-link" href="{{'https://legacy.wikirate.org/~'+facility.id}}" target="_blank">
+                        <a class="wikirate-link" href="{{wikirateUrl}}/company/{{facility.company_id}}" target="_blank">
                           <fa-icon class="pe-1" style="font-size: 1.2rem !important;"
                                    [icon]="externalLinkIcon"></fa-icon>
                         </a>
                       </h4>
                     </div>
-                    <p class="text-center" *ngIf="facility.oar_id != 'Unknown'"><i>OS ID: <a
+                    <p class="text-center" *ngIf="profile.open_supply_id"><i>OS ID: <a
                       target="_blank"
-                      href="https://opensupplyhub.org/facilities/{{facility.oar_id}}">{{facility.oar_id}}</a></i>
+                      href="https://opensupplyhub.org/facilities/{{profile.open_supply_id}}">{{profile.open_supply_id}}</a></i>
                     </p>
                   </div>
                 </div>
@@ -104,13 +108,13 @@
                     </div>
                     <div class="row mt-3">
                       <div id="no_avg_wage_data" class="text-center"
-                           *ngIf="facilityDetails['facility-'+facility.id][6019687] === undefined; else avgWage">
+                           *ngIf="!profile.metrics.average_wage; else avgWage">
                         <img class="mb-1" src="assets/icons/purple-moon.svg" width="30px">
                         <p class="mt-2 showcase-main-text">{{'no_data'|translate}}</p>
                       </div>
                       <ng-template #avgWage>
                         <div class="text-center">
-                          <h3>{{facilityDetails['facility-' + facility.id][6019687] | floatFormat}}€</h3>
+                          <h3>{{profile.metrics.average_wage?.value | floatFormat}}€</h3>
                         </div>
                       </ng-template>
                     </div>
@@ -124,22 +128,22 @@
                     </div>
                     <div class="row mt-3">
                       <div id="no_data" class="text-center"
-                           *ngIf="facilityDetails['facility-'+facility.id][7347357] === undefined;">
+                           *ngIf="!profile.metrics.living_wage_gap;">
                         <img class="mb-1" src="assets/icons/purple-moon.svg" width="30px">
                         <p class="mt-2 showcase-main-text">{{'no_data'|translate}}</p>
                       </div>
                       <div class="text-center mb-2">
-                        <div id="{{'wage-gap-pie-'+facility.id}}">
+                        <div id="{{'wage-gap-pie-'+facility.company_id}}">
                         </div>
                       </div>
                     </div>
                     <div class="row justify-content-center"
-                         *ngIf="facilityDetails['facility-'+facility.id][7347357] !== undefined;">
+                         *ngIf="profile.metrics.living_wage_gap;">
                       <div class="col-8">
                         <div class="row justify-content-center">
                           <h6 class="col-6 text-center">
                             <fa-icon class="pe-1" [icon]="gapIcon"></fa-icon>
-                            {{(100 - facilityDetails['facility-' + facility.id][7347357]) |floatFormat }}%
+                            {{(100 - profile.metrics.living_wage_gap.value) |floatFormat }}%
                           </h6>
                         </div>
                       </div>
@@ -154,13 +158,13 @@
                     </div>
                     <div class="row mt-3">
                       <div id="no_workers_data" class="text-center"
-                           *ngIf="facilityDetails['facility-'+facility.id][4780588] === undefined; else numOfWorkers">
+                           *ngIf="!profile.metrics.num_workers; else numOfWorkers">
                         <img class="mb-1" src="assets/icons/purple-moon.svg" width="30px">
                         <p class="mt-2 showcase-main-text">{{'no_data'|translate}}</p>
                       </div>
                       <ng-template #numOfWorkers>
                         <div class="text-center">
-                          <h3>{{facilityDetails['facility-' + facility.id][4780588] | numFormat}}</h3>
+                          <h3>{{profile.metrics.num_workers?.value | numFormat}}</h3>
                         </div>
                       </ng-template>
                     </div>
@@ -174,26 +178,26 @@
                     </div>
                     <div class="row mt-3">
                       <div id="no_gender_data" class="text-center"
-                           *ngIf="facilityDetails['facility-'+facility.id][3233894] === undefined;">
+                           *ngIf="!profile.metrics.female_workers;">
                         <img class="mb-1" src="assets/icons/purple-moon.svg" width="30px">
                         <p class="mt-2 showcase-main-text">{{'no_data'|translate}}</p>
                       </div>
                       <div class="text-center mb-2">
-                        <div id="{{'workers-pie-'+facility.id}}">
+                        <div id="{{'workers-pie-'+facility.company_id}}">
                         </div>
                       </div>
                     </div>
                     <div class="row justify-content-center"
-                         *ngIf="facilityDetails['facility-'+facility.id][3233894] !== undefined;">
+                         *ngIf="profile.metrics.female_workers;">
                       <div class="col-8">
                         <div class="row">
                           <h6 class="col-6 text-center">
                             <fa-icon class="pe-1" [icon]="maleIcon"></fa-icon>
-                            {{(100 - facilityDetails['facility-' + facility.id][3233894]) |floatFormat }}%
+                            {{(100 - profile.metrics.female_workers.value) |floatFormat }}%
                           </h6>
                           <h6 class="col-6 text-center">
                             <fa-icon class="pe-1" [icon]="femaleIcon"></fa-icon>
-                            {{facilityDetails['facility-' + facility.id][3233894] |floatFormat}}%
+                            {{profile.metrics.female_workers.value |floatFormat}}%
                           </h6>
                         </div>
                       </div>
@@ -214,12 +218,12 @@
                       </tr>
                       </thead>
                       <tbody>
-                      <tr *ngFor="let brand of facilityDetails['facility-' + facility.id][2929015]">
-                        <td class="col-8">{{brand['name']}}<br><small
-                          class="mt-2"><i><b>{{'brands'|translate}}</b>: {{brand['brands'] | arrayFormat}}</i></small>
+                      <tr *ngFor="let brand of profile.supplier_of">
+                        <td class="col-8">{{brand.name}}<br><small
+                          class="mt-2"><i><b>{{'brands'|translate}}</b>: {{brand.sub_brands | arrayFormat}}</i></small>
                         </td>
-                        <td class="col-3">{{brand['years'] | arrayFormat}}</td>
-                        <td class="col-1">{{brand['commitment']|translate}}</td>
+                        <td class="col-3">{{brand.years | arrayFormat}}</td>
+                        <td class="col-1">{{(brand.public_commitment ?? '')|translate}}</td>
                       </tr>
                       </tbody>
                     </table>
@@ -234,8 +238,10 @@
                 </div>
               </td>
               <td class="accordion-body col-12 text-center" colspan="2"
-                  *ngIf="facilityDetails['facility-'+facility.id]=== undefined">
-                <div class="spinner-grow text-warning mt-5 mb-5" role="status">
+                  *ngIf="!profiles[facility.company_id]">
+                <p class="mt-3" role="alert" *ngIf="profileErrors[facility.company_id]">{{'load_error'|translate}}</p>
+                <div class="spinner-grow text-warning mt-5 mb-5" role="status"
+                     *ngIf="!profileErrors[facility.company_id]">
                   <span class="visually-hidden">Loading...</span>
                 </div>
               </td>
@@ -246,13 +252,19 @@
         </table>
 
         <div class="row">
-          <ngb-pagination class="d-flex justify-content-center" [collectionSize]="faciltiesSize" [(page)]="page"
-                          [pageSize]="pageSize"
-                          [boundaryLinks]="true"
-                          [maxSize]="2"
-                          (pageChange)="onPageSelect()"
-          >
-          </ngb-pagination>
+          <nav class="d-flex justify-content-center" aria-label="Pagination" *ngIf="page > 1 || hasNextPage">
+            <ul class="pagination">
+              <li class="page-item" [class.disabled]="loading || page === 1">
+                <button type="button" class="page-link" aria-label="Previous" [disabled]="loading || page === 1"
+                        (click)="goToPage(page - 1)">&lsaquo;</button>
+              </li>
+              <li class="page-item active" aria-current="page"><span class="page-link">{{page}}</span></li>
+              <li class="page-item" [class.disabled]="loading || !hasNextPage">
+                <button type="button" class="page-link" aria-label="Next" [disabled]="loading || !hasNextPage"
+                        (click)="goToPage(page + 1)">&rsaquo;</button>
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
       <div class="creators" *ngIf="view === 'widget'">

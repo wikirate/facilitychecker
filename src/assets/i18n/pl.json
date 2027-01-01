@@ -14,6 +14,7 @@
   "avg_wage": "Średnie wynagrodzenie",
   "workers": "Pracownicy",
   "no_data": "Brak danych",
+  "load_error": "Coś poszło nie tak. Spróbuj ponownie.",
   "living_wage_gap": "Luka płacowa",
   "gender_of_workers": "Płeć pracowników",
   "supplier_of": "Dostawca",

@@ -3,7 +3,14 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false
+  production: false,
+  api: {
+    url: 'https://staging-data.wikirate.org/rest/v1/rpc',
+    // Publishable key: safe to expose in the browser
+    key: '',
+    schema: 'tools'
+  },
+  wikirateUrl: 'https://wikirate.org'
 };
 
 /*

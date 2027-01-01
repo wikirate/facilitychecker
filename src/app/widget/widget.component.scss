@@ -13,7 +13,7 @@ li.page-item {
   color: #e8ecf1 !important;
 }
 
-ngb-pagination ::ng-deep ul > li:not(.active) > a {
+.page-item:not(.active) > .page-link {
   background-color: #e8ecf1 !important;
 }
 
@@ -81,10 +81,10 @@ tr.accordion-toggle:hover{
   top: -100px !important;
 }
 
-ngb-pagination ::ng-deep ul > li:not(.active) > a {
+.page-item:not(.active):not(.disabled) > .page-link {
   color: #212529 !important;
 }
 
-ngb-pagination ::ng-deep ul > li.active > a {
+.page-item.active > .page-link {
   background-color: #212529 !important;
 }

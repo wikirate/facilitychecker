@@ -14,6 +14,7 @@
   "avg_wage": "Durchschnittslohn",
   "workers": "Arbeiter*innen",
   "no_data": "Keine Daten verfügbar",
+  "load_error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
   "living_wage_gap": "Existenzminumum Gap",
   "gender_of_workers": "Geschlechterverteilung",
   "female_workers": "Weibliche Arbeiter",

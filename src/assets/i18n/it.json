@@ -14,6 +14,7 @@
   "avg_wage": "Salario medio",
   "workers": "Lavoratori e lavoratrici",
   "no_data": "Nessun dato disponibile",
+  "load_error": "Qualcosa è andato storto. Riprova.",
   "living_wage_gap": "Divario con il salario dignitoso",
   "gender_of_workers": "Genere",
   "supplier_of": "Fornitore di",

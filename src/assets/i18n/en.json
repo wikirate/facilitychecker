@@ -14,6 +14,7 @@
   "avg_wage": "Average Wage",
   "workers": "Workers",
   "no_data": "No data available",
+  "load_error": "Something went wrong. Please try again.",
   "living_wage_gap": "Living Wage Gap",
   "gender_of_workers": "Gender of Workers",
   "supplier_of": "Supplier of",
