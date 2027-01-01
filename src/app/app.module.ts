@@ -9,7 +9,7 @@ import {FormsModule} from "@angular/forms";
 import {BrowserAnimationsModule} from "@angular/platform-browser/animations";
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {ApiService} from "./services/api.service";
-import { HttpClient, provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from "@angular/common/http";
 import {NumFormatPipe} from "./pipes/num-format.pipe";
 import {FloatFormatPipe} from "./pipes/float-format.pipe";
 import {FontAwesomeModule} from "@fortawesome/angular-fontawesome";
@@ -18,8 +18,8 @@ import {HeaderComponent} from "./header/header.component";
 import {WidgetComponent} from './widget/widget.component';
 import {AboutComponent} from './about/about.component';
 import {FooterComponent} from './footer/footer.component';
-import {TranslateLoader, TranslateModule} from "@ngx-translate/core";
-import {TranslateHttpLoader} from "@ngx-translate/http-loader";
+import {provideTranslateService, TranslatePipe} from "@ngx-translate/core";
+import {provideTranslateHttpLoader} from "@ngx-translate/http-loader";
 import {provideMarkdown} from 'ngx-markdown';
 import {BrowserModule} from '@angular/platform-browser';
 
@@ -40,16 +40,6 @@ import {BrowserModule} from '@angular/platform-browser';
         BrowserAnimationsModule,
         NgbModule,
         FontAwesomeModule,
-        TranslateModule.forRoot({
-            loader: {
-                provide: TranslateLoader,
-                useFactory: httpTranslateLoader,
-                deps: [HttpClient]
-            }
-        })], providers: [CountryService, FacilitiesService, ChartsService, ApiService, provideHttpClient(withInterceptorsFromDi()), provideMarkdown()] })
+        TranslatePipe], providers: [CountryService, FacilitiesService, ChartsService, ApiService, provideHttpClient(withXhr(), withInterceptorsFromDi()), provideMarkdown(), provideTranslateService({loader: provideTranslateHttpLoader()})] })
 export class AppModule {
-}
-
-export function httpTranslateLoader(http: HttpClient) {
-  return new TranslateHttpLoader(http);
 }

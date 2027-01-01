@@ -2,7 +2,8 @@ import {Pipe, PipeTransform} from '@angular/core';
 import {NumFormatPipe} from "./num-format.pipe";
 
 @Pipe({
-  name: 'floatFormat'
+    name: 'floatFormat',
+    standalone: false
 })
 export class FloatFormatPipe implements PipeTransform {
 

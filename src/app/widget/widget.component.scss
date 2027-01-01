@@ -1,3 +1,5 @@
+@use "sass:color";
+
 .accordion-body {
   background-color: white !important;
   border-radius: 0px;
@@ -22,7 +24,7 @@ li.page-item {
 }
 
 tr.accordion-toggle:hover{
-  background-color: darken(#C5CCD2, 10) !important;
+  background-color: color.adjust(#C5CCD2, $lightness: -10%) !important;
   cursor: pointer;
 }
 
@@ -56,11 +58,11 @@ tr.accordion-toggle:hover{
 }
 
 .wikirate-link{
-  color: darken(lightslategrey, 10) !important;
+  color: color.adjust(lightslategrey, $lightness: -10%) !important;
 }
 
 .wikirate-link:hover{
-  color: darken(lightslategrey, 20) !important;
+  color: color.adjust(lightslategrey, $lightness: -20%) !important;
 }
 
 .top-extender:after, .bottom-extender:after {

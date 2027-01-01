@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /* You can add global styles to this file, and also import other style files */
 @font-face {
   font-family: "Karmilla";
@@ -70,12 +72,12 @@ body {
 }
 
 .facilitychecker-dark-box{
-  background-color: lighten($dark_blue,10%);
+  background-color: color.adjust($dark_blue, $lightness: 10%);
   color: white;
 }
 
 .facilitychecker-light-box{
-  background-color: lighten($widget_color, 10%);
+  background-color: color.adjust($widget_color, $lightness: 10%);
   color: black;
 }
 
