@@ -47,6 +47,7 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
+    "@ngx-env/builder": "^22.1.0",
     "@types/fast-json-patch": "^1.1.7",
     "@types/jasmine": "^6.0.0",
     "@types/node": "^24.0.0",
